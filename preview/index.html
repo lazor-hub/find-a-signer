@@ -140,7 +140,7 @@
 </head>
 
 <body>
-<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.0 · Not the production directory · pilot enrichment</div>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.1 · Not the production directory · unified directory</div>
 
     <header>
         <strong>FIND <b>A SIGNER</b></strong>
@@ -156,19 +156,7 @@
             private signing events around the world.
         </p>
 
-        <nav>
-            <button class="active" data-mode="appearances">
-                Appearances
-            </button>
-
-            <button data-mode="signers">
-                Signers
-            </button>
-
-            <button data-mode="events">
-                Events
-            </button>
-        </nav>
+        
 
         <div class="controls">
 
@@ -202,7 +190,7 @@
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.7.0
+        // Website Version 1.7.1
         // Created for Cloud City Collector
         // ==========================================
 
@@ -220,7 +208,7 @@
         // 02. APPLICATION STATE
         // ==========================================
 
-        let mode = 'appearances';
+        const mode = 'appearances';
 
         let data = {
             signers: [],
@@ -314,7 +302,7 @@
             events:[['event','Event'],['type','Type'],['date','Date'],['location','Location'],['country','Country'],['details','Details']]
         };
         const approvedCategories=["Animation (Disney+ Series)","Live Action (Disney+ Series)","Live Action (Original Trilogy)","Live Action (Prequel Trilogy)","Live Action (Sequel Trilogy)","Live Action (Stand Alone Movie)","Behind The Scenes","Gaming"];
-        const pilot={"Signer ID":"SW-dde72a62-bb8","Characters":"Finn (FN-2187)","Category":"Live Action (Sequel Trilogy)","Credits":"Star Wars: The Force Awakens; Star Wars: The Last Jedi; Star Wars: The Rise of Skywalker","Biography":"https://www.imdb.com/name/nm3915784/","Photo URL":"https://commons.wikimedia.org/wiki/Special:FilePath/John_Boyega_by_Gage_Skidmore.jpg?width=250","Image Source":"https://commons.wikimedia.org/wiki/File:John_Boyega_by_Gage_Skidmore.jpg","Image Credit":"Gage Skidmore · CC BY-SA 3.0 · resized/display cropped","Image License":"https://creativecommons.org/licenses/by-sa/3.0/","Research Source":"https://www.starwars.com/databank/finn"};
+        const pilot={"Signer ID":"SW-dde72a62-bb8","Photo URL":"https://commons.wikimedia.org/wiki/Special:FilePath/John_Boyega_by_Gage_Skidmore.jpg?width=250","Image Source":"https://commons.wikimedia.org/wiki/File:John_Boyega_by_Gage_Skidmore.jpg","Image Credit":"Gage Skidmore · CC BY-SA 3.0 · resized/display cropped","Image License":"https://creativecommons.org/licenses/by-sa/3.0/"};
         const categoryMatches=(r,c)=>!c||String(r.category||'').split(';').map(v=>v.trim()).includes(c);
         let sortKey='date', direction=1;
         const sortable = key => !['photo','details'].includes(key);
@@ -350,7 +338,7 @@
                 .sort((a,b)=>compareRows(a,b,sortKey,direction));
             $('sort').innerHTML=cols.filter(([k])=>sortable(k)).flatMap(([k,label])=>[1,-1].map(d=>'<option value="'+k+':'+d+'">'+esc(label)+(d===1?' ↑':' ↓')+'</option>')).join('');
             $('sort').value=sortKey+':'+direction;
-            $('count').textContent=rows.length+' matching '+mode;
+            $('count').textContent=rows.length+' matching signing opportunities';
             const cell=(r,k)=>{
                 if(k==='photo') return photo(r.photo,r.name)+(r.signer['Image Credit']?'<small style="display:block;font-size:10px;max-width:100px">'+link(r.signer['Image Source'],r.signer['Image Credit'])+' '+link(r.signer['Image License'],'Licence')+'</small>':'');
                 if(k==='event') return link(r.eventRecord.Website,r.event)||esc(r.event||'—');
@@ -396,30 +384,6 @@
         // ==========================================
         // 06. USER INTERFACE EVENTS
         // ==========================================
-
-        document.querySelectorAll('[data-mode]')
-            .forEach(button => {
-
-                button.onclick = () => {
-
-                    mode = button.dataset.mode;
-                    resetSort();
-
-                    document.querySelectorAll('[data-mode]')
-                        .forEach(item => {
-
-                            item.classList.toggle(
-                                'active',
-                                item === button
-                            );
-
-                        });
-
-                    render();
-
-                };
-
-            });
 
         $('search').oninput = render;
 
@@ -551,7 +515,7 @@
 
 
         // ==========================================
-        // END OF FIND A SIGNER V1.7.0
+        // END OF FIND A SIGNER V1.7.1
         // ==========================================
 
     </script>
