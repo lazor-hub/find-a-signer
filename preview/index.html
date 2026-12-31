@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Find a Signer — UAT preview</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            color: #eef0f5;
+            font: 16px system-ui, sans-serif;
+        }
+
+        header, main, footer {
+            max-width: 1450px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #293447;
+        }
+
+        b, small {
+            color: #e9ad55;
+        }
+
+        h1 {
+            font-size: clamp(40px, 7vw, 76px);
+            line-height: 1.05;
+            margin: 45px 0 15px;
+            letter-spacing: -.05em;
+        }
+
+        p {
+            color: #aeb9cc;
+            line-height: 1.6;
+        }
+
+        button, input, select {
+            font: inherit;
+            padding: 13px;
+            border: 1px solid #344158;
+            border-radius: 8px;
+            background: #152034;
+            color: white;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button.active {
+            background: #e9ad55;
+            color: #111827;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .controls, nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(260px, 1fr)
+            );
+            gap: 16px;
+        }
+
+        .card {
+            background: #131e30;
+            border: 1px solid #293447;
+            padding: 22px;
+            border-radius: 12px;
+        }
+
+        .card h2 {
+            margin: 10px 0;
+        }
+
+        a {
+            color: #e9ad55;
+        }
+
+        footer {
+            border-top: 1px solid #293447;
+            margin-top: 50px;
+            color: #aeb9cc;
+        }
+
+        img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        #status {
+            font-size: 14px;
+            color: #e9ad55;
+        }
+    
+        .directory { overflow-x: auto; }
+        table { width:100%; border-collapse:collapse; background:#131e30; font-size:14px; }
+        th,td { padding:12px; text-align:left; border-bottom:1px solid #344158; vertical-align:middle; }
+        th { background:#152034; }
+        th button { padding:4px; border:0; text-align:left; background:transparent; color:#e9ad55; }
+        .portrait { width:64px; height:80px; object-fit:cover; display:block; }
+        .photo-placeholder { display:grid; place-items:center; width:64px; height:80px; background:#293447; border-radius:8px; font-size:11px; text-align:center; color:#aeb9cc; }
+        td a { display:inline-block; margin-right:8px; }
+        @media(max-width:760px) {
+          table,tbody,tr,td { display:block; }
+          thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+          tr { border:1px solid #344158; border-radius:10px; margin-bottom:12px; padding:12px; }
+          td { display:grid; grid-template-columns: minmax(90px, 34%) 1fr; gap:10px; border:0; padding:6px; overflow-wrap:anywhere; }
+          td::before { content:attr(data-label); color:#aeb9cc; font-size:12px; }
+          td:first-child::before { content:""; }
+        }
+        </style>
+<meta name="robots" content="noindex,nofollow">
+</head>
+
+<body>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.6.2 · Not the production directory · pilot enrichment</div>
+
+    <header>
+        <strong>FIND <b>A SIGNER</b></strong>
+        <small>STAR WARS • WORLDWIDE</small>
+    </header>
+
+    <main>
+
+        <h1>Your next signature<br>starts here.</h1>
+
+        <p>
+            Discover Star Wars signers, conventions and
+            private signing events around the world.
+        </p>
+
+        <nav>
+            <button class="active" data-mode="appearances">
+                Appearances
+            </button>
+
+            <button data-mode="signers">
+                Signers
+            </button>
+
+            <button data-mode="events">
+                Events
+            </button>
+        </nav>
+
+        <div class="controls">
+
+            <input
+                id="search"
+                placeholder="Search signers, characters, credits, dates, locations…"
+                aria-label="Search"
+            >
+
+            <select id="country" aria-label="Country">
+                <option value="">All countries</option>
+            </select>
+            <select id="category" aria-label="Category"><option value="">All categories</option></select>
+            <button id="clear" type="button">Clear filters</button>
+            <select id="sort" aria-label="Sort results"></select>
+        </div>
+
+        <div id="status" role="status"></div>
+
+        <p id="count" aria-live="polite"></p>
+        <div id="grid" class="directory"></div>
+
+    </main>
+
+    <footer>
+        Created by Cloud City Collector · Independent fan resource.
+        Verify details with event organisers before booking.
+    </footer>
+
+    <script>
+
+        // ==========================================
+        // FIND A SIGNER
+        // Website Version 1.6.2
+        // Created for Cloud City Collector
+        // ==========================================
+
+
+        // ==========================================
+        // 01. CONFIGURATION
+        // ==========================================
+
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxoRZdOKRe2rv4v0-0bSxX4bA-_lU25n5PQe91vQ9gD86Lr2_HLfSOrdK0-Ez3kBwJB/exec';
+
+        const CONNECTION_TIMEOUT = 15000;
+
+
+        // ==========================================
+        // 02. APPLICATION STATE
+        // ==========================================
+
+        let mode = 'appearances';
+
+        let data = {
+            signers: [],
+            events: [],
+            appearances: []
+        };
+
+        let connectionTimer;
+
+        const $ = id => document.getElementById(id);
+
+
+        // ==========================================
+        // 03. SECURITY AND DISPLAY UTILITIES
+        // ==========================================
+
+        function esc(value) {
+
+            return String(value ?? '').replace(
+                /[&<>"']/g,
+                character => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[character])
+            );
+
+        }
+
+
+        function link(url, label) {
+
+            try {
+
+                const parsed = new URL(url);
+
+                if (
+                    parsed.protocol === 'https:' ||
+                    parsed.protocol === 'http:'
+                ) {
+
+                    return `
+                        <a href="${esc(parsed.href)}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            ${esc(label)}
+                        </a>
+                    `;
+
+                }
+
+            } catch (error) {
+                // Ignore invalid or missing URLs.
+            }
+
+            return '';
+
+        }
+
+
+        // ==========================================
+        // 04. DIRECTORY RENDERING
+        // ==========================================
+
+        const normalize = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+        const sameId = (a,b) => a != null && b != null && String(a).trim() !== '' && String(a).trim() === String(b).trim();
+        const dateKey = v => {
+            const str = String(v ?? '').trim();
+            let m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:$|T|\s)/);
+            if (!m) { const us=str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:$|\s)/); if(us) m=[us[0],us[3],us[1],us[2]]; }
+            if (!m) return '';
+            const y=Number(m[1]), mo=Number(m[2]), d=Number(m[3]);
+            const dt=new Date(Date.UTC(y,mo-1,d));
+            return dt.getUTCFullYear()===y && dt.getUTCMonth()===mo-1 && dt.getUTCDate()===d ? m[1]+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0') : '';
+        };
+        const dateText = v => dateKey(v).replace(/-/g,'/') || String(v ?? '');
+        const dateRange = (a,b) => [dateText(a), b && dateText(b)!==dateText(a) ? dateText(b):''].filter(Boolean).join(' – ');
+        const placeholder = '<span class="photo-placeholder">No photo</span>';
+        function photo(url,name) {
+            try {
+                const u=new URL(url);
+                if(u.protocol==='https:' || u.protocol==='http:') return '<img class="portrait" loading="lazy" referrerpolicy="no-referrer" src="'+esc(u.href)+'" alt="'+esc(name)+'">';
+            } catch {}
+            return placeholder;
+        }
+        const columns = {
+            appearances:[['photo','Photo'],['name','Signer'],['characters','Star Wars character'],['category','Category'],['event','Event'],['date','Date'],['location','Location'],['country','Country'],['details','Details']],
+            signers:[['photo','Photo'],['name','Signer'],['characters','Star Wars character'],['category','Category'],['credits','Credits'],['details','Details']],
+            events:[['event','Event'],['type','Type'],['date','Date'],['location','Location'],['country','Country'],['details','Details']]
+        };
+        const approvedCategories=["Animation (Disney+ Series)","Live Action (Disney+ Series)","Live Action (Original Trilogy)","Live Action (Prequel Trilogy)","Live Action (Sequel Trilogy)","Live Action (Stand Alone Movie)","Behind The Scenes","Gaming"];
+        const pilot={"Signer ID":"SW-dde72a62-bb8","Characters":"Finn (FN-2187)","Category":"Live Action (Sequel Trilogy)","Credits":"Star Wars: The Force Awakens; Star Wars: The Last Jedi; Star Wars: The Rise of Skywalker","Biography":"https://www.imdb.com/name/nm3915784/","Photo URL":"https://lumiere-a.akamaihd.net/v1/images/finn-3-retina_34d3ee5f.jpeg?region=0%2C0%2C1200%2C489","Image Source":"https://www.starwars.com/databank/finn","Image Credit":"© Lucasfilm · UAT reference only","Image License":"","Research Source":"https://www.starwars.com/databank/finn"};
+        const categoryMatches=(r,c)=>!c||String(r.category||'').split(';').map(v=>v.trim()).includes(c);
+        let sortKey='date', direction=1;
+        const sortable = key => !['photo','details'].includes(key);
+        function resetSort() { sortKey=mode==='signers'?'name':'date'; direction=1; }
+        function rowsFor(records, signers, events, appearances, currentMode) {
+            return records.map(record=>{
+                const signer=currentMode==='signers'?record:signers.find(s=>sameId(s['Signer ID'],record['Signer ID']))||{};
+                const event=currentMode==='events'?record:events.find(e=>sameId(e['Event ID'],record['Event ID']))||{};
+                const related=currentMode==='signers'?appearances.filter(a=>sameId(a['Signer ID'],signer['Signer ID'])).map(a=>events.find(e=>sameId(e['Event ID'],a['Event ID']))||{}):[];
+                const start=record['Signing Date']||event['Start Date'];
+                const end=record['Signing Date']?'':event['End Date'];
+                const row={photo:signer['Photo URL'],name:signer.Name,characters:signer.Characters,category:signer.Category,credits:signer.Credits,event:event['Event Name'],date:dateRange(start,end),dateKey:dateKey(start),location:[event.Venue,event.City].filter(Boolean).join(', '),country:event.Country,type:event['Event Type'],details:[record['Autograph Price'],record.Currency].filter(v=>v!==undefined&&v!==null&&v!=='').join(' '),record,signer,eventRecord:event,related};
+                row.search=normalize([row.name,row.characters,row.category,row.credits,row.event,row.date,row.location,row.country,row.type,row.details,record['Signing Type'],record['Signing Date'],event['Start Date'],event['End Date'],...related.flatMap(e=>[e['Event Name'],e['Event Type'],e.City,e.Venue,e.Country,dateRange(e['Start Date'],e['End Date'])])].filter(Boolean).join(' '));
+                return row;
+            });
+        }
+        function matches(row,query,country,currentMode) {
+            return normalize(query).split(' ').filter(Boolean).every(term=>row.search.includes(term)) &&
+                (!country || (currentMode==='signers'?row.related.some(e=>e.Country===country):row.country===country));
+        }
+        function compareRows(a,b,key,dir) {
+            const x=key==='date'?a.dateKey:a[key], y=key==='date'?b.dateKey:b[key];
+            if(!x&&!y) return 0;
+            if(!x) return 1;
+            if(!y) return -1;
+            return dir*String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'});
+        }
+        function render() {
+            const cols=columns[mode];
+            $('category').disabled=mode==='events';
+            const rows=rowsFor(data[mode],data.signers,data.events,data.appearances,mode)
+                .filter(r=>matches(r,$('search').value,$('country').value,mode) && (mode==='events'||categoryMatches(r,$('category').value)))
+                .sort((a,b)=>compareRows(a,b,sortKey,direction));
+            $('sort').innerHTML=cols.filter(([k])=>sortable(k)).flatMap(([k,label])=>[1,-1].map(d=>'<option value="'+k+':'+d+'">'+esc(label)+(d===1?' ↑':' ↓')+'</option>')).join('');
+            $('sort').value=sortKey+':'+direction;
+            $('count').textContent=rows.length+' matching '+mode;
+            const cell=(r,k)=>{
+                if(k==='photo') return photo(r.photo,r.name)+(r.signer['Image Credit']?'<small style="display:block;font-size:10px;max-width:100px">'+link(r.signer['Image Source'],r.signer['Image Credit'])+' '+link(r.signer['Image License'],'Licence')+'</small>':'');
+                if(k==='event') return link(r.eventRecord.Website,r.event)||esc(r.event||'—');
+                if(k==='name') return link(r.signer.Biography,r.name)||esc(r.name||'—');
+                if(k==='details') return [esc(r.details),link(r.record['Booking URL']||r.eventRecord.Website,'Official details'),link(r.record['Source URL'],'Source')].filter(Boolean).join(' ')||'—';
+                return esc(r[k]||'—');
+            };
+            $('grid').innerHTML=rows.length?'<table><thead><tr>'+cols.map(([k,label])=>'<th scope="col"'+(sortKey===k?' aria-sort="'+(direction===1?'ascending':'descending')+'"':'')+'>'+(sortable(k)?'<button type="button" data-sort="'+k+'">'+esc(label)+(sortKey===k?(direction===1?' ↑':' ↓'):' ↕')+'</button>':esc(label))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(([k,label])=>'<td data-label="'+esc(label)+'"><span>'+cell(r,k)+'</span></td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>No matching approved listings.</p>';
+            $('grid').querySelectorAll('img.portrait').forEach(img=>{ const fallback=()=>{img.outerHTML=placeholder;}; img.addEventListener('error',fallback,{once:true}); if(img.complete&&!img.naturalWidth) fallback(); });
+            $('grid').querySelectorAll('[data-sort]').forEach(btn=>btn.onclick=()=>{const key=btn.dataset.sort;direction=sortKey===key?-direction:1;sortKey=key;render();$('grid').querySelector('[data-sort="'+key+'"]')?.focus();});
+        }
+
+        // ==========================================
+        // 05. COUNTRY FILTER
+        // ==========================================
+
+        function populateCountries() {
+
+            const select = $('country');
+
+            select.innerHTML =
+                '<option value="">All countries</option>';
+
+            const countries = [
+                ...new Set(
+                    data.events
+                        .map(event => event.Country)
+                        .filter(Boolean)
+                )
+            ].sort();
+
+            countries.forEach(country => {
+
+                select.add(
+                    new Option(country, country)
+                );
+
+            });
+
+        }
+
+
+        // ==========================================
+        // 06. USER INTERFACE EVENTS
+        // ==========================================
+
+        document.querySelectorAll('[data-mode]')
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    mode = button.dataset.mode;
+                    resetSort();
+
+                    document.querySelectorAll('[data-mode]')
+                        .forEach(item => {
+
+                            item.classList.toggle(
+                                'active',
+                                item === button
+                            );
+
+                        });
+
+                    render();
+
+                };
+
+            });
+
+        $('search').oninput = render;
+
+        $('country').onchange = render;
+        approvedCategories.forEach(c=>$('category').add(new Option(c,c)));
+        $('category').onchange=render;
+        $('clear').onclick=()=>{$('search').value='';$('country').value='';$('category').value='';resetSort();render();};
+        $('sort').onchange=()=>{const [key,dir]=$('sort').value.split(':');sortKey=key;direction=Number(dir);render();};
+
+
+        // ==========================================
+        // 07. API RESPONSE HANDLER
+        // ==========================================
+
+        window.receiveListings = function(response) {
+
+            clearTimeout(connectionTimer);
+
+            if (
+                !response ||
+                response.success !== true ||
+                !Array.isArray(response.signers) ||
+                !Array.isArray(response.events) ||
+                !Array.isArray(response.appearances)
+            ) {
+
+                $('status').textContent =
+                    'Database returned an invalid response.';
+
+                console.error(
+                    'Find a Signer API error:',
+                    response
+                );
+
+                return;
+
+            }
+
+            data = {
+                signers: response.signers.map(s=>sameId(s['Signer ID'],pilot['Signer ID'])?{...s,...Object.fromEntries(Object.entries(pilot).filter(([k,v])=>k!=='Signer ID'&&(!s[k]||k==='Biography'||k==='Photo URL')))}:s),
+                events: response.events,
+                appearances: response.appearances
+            };
+
+            $('status').textContent =
+                'Live directory · approved listings only';
+
+            populateCountries();
+
+            render();
+
+            console.log('Find a Signer connected.');
+
+            console.log('API version:', response.version);
+
+            console.log('Signers:', data.signers.length);
+
+            console.log('Events:', data.events.length);
+
+            console.log(
+                'Appearances:',
+                data.appearances.length
+            );
+
+        };
+
+
+        // ==========================================
+        // 08. DATABASE CONNECTION
+        // ==========================================
+
+        function connectDatabase() {
+
+            if (!API_URL) {
+
+                $('status').textContent =
+                    'Preview mode · database not connected';
+
+                render();
+
+                return;
+
+            }
+
+            $('status').textContent =
+                'Loading directory…';
+
+            const script = document.createElement('script');
+
+            script.src =
+                API_URL +
+                '?callback=receiveListings' +
+                '&t=' + Date.now();
+
+            script.onerror = function() {
+
+                clearTimeout(connectionTimer);
+
+                $('status').textContent =
+                    'Database unavailable. Check deployment settings.';
+
+                console.error(
+                    'Unable to connect to Find a Signer API.'
+                );
+
+            };
+
+            connectionTimer = setTimeout(() => {
+
+                $('status').textContent =
+                    'Database connection timed out.';
+
+                console.error(
+                    'Find a Signer API connection timed out.'
+                );
+
+            }, CONNECTION_TIMEOUT);
+
+            document.head.appendChild(script);
+
+        }
+
+
+        // ==========================================
+        // 09. APPLICATION STARTUP
+        // ==========================================
+
+        connectDatabase();
+
+
+        // ==========================================
+        // END OF FIND A SIGNER V1.6.2
+        // ==========================================
+
+    </script>
+
+</body>
+
+</html>
