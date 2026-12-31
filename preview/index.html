@@ -140,7 +140,7 @@
 </head>
 
 <body>
-<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.2 · Not the production directory · unified directory</div>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.3 · Not the production directory · unified directory</div>
 
     <header>
         <strong>FIND <b>A SIGNER</b></strong>
@@ -171,7 +171,6 @@
             </select>
             <select id="category" aria-label="Category"><option value="">All categories</option></select>
             <button id="clear" type="button">Clear filters</button>
-            <select id="sort" aria-label="Sort results"></select>
         </div>
 
         <div id="status" role="status"></div>
@@ -190,7 +189,7 @@
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.7.2
+        // Website Version 1.7.3
         // Created for Cloud City Collector
         // ==========================================
 
@@ -336,8 +335,6 @@
             const rows=rowsFor(data[mode],data.signers,data.events,data.appearances,mode)
                 .filter(r=>matches(r,$('search').value,$('country').value,mode) && (mode==='events'||categoryMatches(r,$('category').value)))
                 .sort((a,b)=>compareRows(a,b,sortKey,direction));
-            $('sort').innerHTML=cols.filter(([k])=>sortable(k)).flatMap(([k,label])=>[1,-1].map(d=>'<option value="'+k+':'+d+'">'+esc(label)+(d===1?' ↑':' ↓')+'</option>')).join('');
-            $('sort').value=sortKey+':'+direction;
             $('count').textContent=rows.length+' matching signing opportunities';
             const cell=(r,k)=>{
                 if(k==='photo') return photo(r.photo,r.name)+(r.signer['Image Credit']?'<small style="display:block;font-size:10px;max-width:100px">'+link(r.signer['Image Source'],r.signer['Image Credit'])+' '+link(r.signer['Image License'],'Licence')+'</small>':'');
@@ -391,7 +388,6 @@
         approvedCategories.forEach(c=>$('category').add(new Option(c,c)));
         $('category').onchange=render;
         $('clear').onclick=()=>{$('search').value='';$('country').value='';$('category').value='';resetSort();render();};
-        $('sort').onchange=()=>{const [key,dir]=$('sort').value.split(':');sortKey=key;direction=Number(dir);render();};
 
 
         // ==========================================
@@ -515,7 +511,7 @@
 
 
         // ==========================================
-        // END OF FIND A SIGNER V1.7.2
+        // END OF FIND A SIGNER V1.7.3
         // ==========================================
 
     </script>
