@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Find a Signer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            color: #eef0f5;
+            font: 16px system-ui, sans-serif;
+        }
+
+        header, main, footer {
+            max-width: 1100px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #293447;
+        }
+
+        b, small {
+            color: #e9ad55;
+        }
+
+        h1 {
+            font-size: clamp(40px, 7vw, 76px);
+            line-height: 1.05;
+            margin: 45px 0 15px;
+            letter-spacing: -.05em;
+        }
+
+        p {
+            color: #aeb9cc;
+            line-height: 1.6;
+        }
+
+        button, input, select {
+            font: inherit;
+            padding: 13px;
+            border: 1px solid #344158;
+            border-radius: 8px;
+            background: #152034;
+            color: white;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button.active {
+            background: #e9ad55;
+            color: #111827;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .controls, nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(260px, 1fr)
+            );
+            gap: 16px;
+        }
+
+        .card {
+            background: #131e30;
+            border: 1px solid #293447;
+            padding: 22px;
+            border-radius: 12px;
+        }
+
+        .card h2 {
+            margin: 10px 0;
+        }
+
+        a {
+            color: #e9ad55;
+        }
+
+        footer {
+            border-top: 1px solid #293447;
+            margin-top: 50px;
+            color: #aeb9cc;
+        }
+
+        img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        #status {
+            font-size: 14px;
+            color: #e9ad55;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>FIND <b>A SIGNER</b></strong>
+        <small>STAR WARS • WORLDWIDE</small>
+    </header>
+
+    <main>
+
+        <h1>Your next signature<br>starts here.</h1>
+
+        <p>
+            Discover Star Wars signers, conventions and
+            private signing events around the world.
+        </p>
+
+        <nav>
+            <button class="active" data-mode="appearances">
+                Appearances
+            </button>
+
+            <button data-mode="signers">
+                Signers
+            </button>
+
+            <button data-mode="events">
+                Events
+            </button>
+        </nav>
+
+        <div class="controls">
+
+            <input
+                id="search"
+                placeholder="Search names, characters or events"
+                aria-label="Search"
+            >
+
+            <select id="country" aria-label="Country">
+                <option value="">All countries</option>
+            </select>
+
+        </div>
+
+        <div id="status" role="status"></div>
+
+        <div id="grid" class="grid"></div>
+
+    </main>
+
+    <footer>
+        Created by Cloud City Collector · Independent fan resource.
+        Verify details with event organisers before booking.
+    </footer>
+
+    <script>
+
+        // ==========================================
+        // FIND A SIGNER
+        // Website Version 1.5.1
+        // Created for Cloud City Collector
+        // ==========================================
+
+
+        // ==========================================
+        // 01. CONFIGURATION
+        // ==========================================
+
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxoRZdOKRe2rv4v0-0bSxX4bA-_lU25n5PQe91vQ9gD86Lr2_HLfSOrdK0-Ez3kBwJB/exec';
+
+        const CONNECTION_TIMEOUT = 15000;
+
+
+        // ==========================================
+        // 02. APPLICATION STATE
+        // ==========================================
+
+        let mode = 'appearances';
+
+        let data = {
+            signers: [],
+            events: [],
+            appearances: []
+        };
+
+        let connectionTimer;
+
+        const $ = id => document.getElementById(id);
+
+
+        // ==========================================
+        // 03. SECURITY AND DISPLAY UTILITIES
+        // ==========================================
+
+        function esc(value) {
+
+            return String(value ?? '').replace(
+                /[&<>"']/g,
+                character => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[character])
+            );
+
+        }
+
+
+        function link(url, label) {
+
+            try {
+
+                const parsed = new URL(url);
+
+                if (
+                    parsed.protocol === 'https:' ||
+                    parsed.protocol === 'http:'
+                ) {
+
+                    return `
+                        <a href="${esc(parsed.href)}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            ${esc(label)}
+                        </a>
+                    `;
+
+                }
+
+            } catch (error) {
+                // Ignore invalid or missing URLs.
+            }
+
+            return '';
+
+        }
+
+
+        // ==========================================
+        // 04. DIRECTORY RENDERING
+        // ==========================================
+
+        function render() {
+
+            const query = $('search').value
+                .trim()
+                .toLowerCase();
+
+            const country = $('country').value;
+
+            const records = data[mode]
+
+                .map(record => {
+
+                    const signer = mode === 'signers'
+                        ? record
+                        : data.signers.find(
+                            item =>
+                                item['Signer ID'] ===
+                                record['Signer ID']
+                        ) || {};
+
+                    const event = mode === 'events'
+                        ? record
+                        : data.events.find(
+                            item =>
+                                item['Event ID'] ===
+                                record['Event ID']
+                        ) || {};
+
+                    return {
+                        record,
+                        signer,
+                        event
+                    };
+
+                })
+
+                .filter(({ record, signer, event }) => {
+
+                    const matchesSearch = JSON.stringify([
+                        record,
+                        signer,
+                        event
+                    ]).toLowerCase().includes(query);
+
+                    let matchesCountry = true;
+
+                    if (country) {
+
+                        if (mode === 'signers') {
+
+                            matchesCountry =
+                                data.appearances.some(
+                                    appearance =>
+                                        appearance['Signer ID'] ===
+                                        signer['Signer ID'] &&
+
+                                        data.events.some(
+                                            item =>
+                                                item['Event ID'] ===
+                                                appearance['Event ID'] &&
+
+                                                item.Country === country
+                                        )
+                                );
+
+                        } else {
+
+                            matchesCountry =
+                                event.Country === country;
+
+                        }
+
+                    }
+
+                    return matchesSearch && matchesCountry;
+
+                });
+
+
+            $('grid').innerHTML = records.map(
+                ({ record, signer, event }) => `
+
+                <article class="card">
+
+                    <small>
+                        ${esc(
+                            mode === 'signers'
+                                ? signer.Category
+                                : event['Event Type']
+                        )}
+                    </small>
+
+                    <h2>
+                        ${esc(
+                            mode === 'events'
+                                ? event['Event Name']
+                                : signer.Name
+                        )}
+                    </h2>
+
+                    <p>
+                        ${esc(
+                            signer.Characters ||
+                            signer.Credits ||
+                            ''
+                        )}
+                    </p>
+
+                    <p>
+                        ${esc(
+                            mode === 'appearances'
+                                ? event['Event Name']
+                                : ''
+                        )}
+
+                        ${esc(event.City || '')}
+                        ${esc(event.Country || '')}
+
+                        ${esc(
+                            record['Signing Date'] ||
+                            event['Start Date'] ||
+                            ''
+                        )}
+                    </p>
+
+                    <p>
+                        ${esc(record['Autograph Price'] || '')}
+                        ${esc(record.Currency || '')}
+                    </p>
+
+                    ${link(
+                        record['Booking URL'] || event.Website,
+                        'Official details'
+                    )}
+
+                    ${link(
+                        record['Source URL'],
+                        'Source'
+                    )}
+
+                </article>
+
+                `
+            ).join('') || '<p>No matching approved listings.</p>';
+
+        }
+
+
+        // ==========================================
+        // 05. COUNTRY FILTER
+        // ==========================================
+
+        function populateCountries() {
+
+            const select = $('country');
+
+            select.innerHTML =
+                '<option value="">All countries</option>';
+
+            const countries = [
+                ...new Set(
+                    data.events
+                        .map(event => event.Country)
+                        .filter(Boolean)
+                )
+            ].sort();
+
+            countries.forEach(country => {
+
+                select.add(
+                    new Option(country, country)
+                );
+
+            });
+
+        }
+
+
+        // ==========================================
+        // 06. USER INTERFACE EVENTS
+        // ==========================================
+
+        document.querySelectorAll('[data-mode]')
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    mode = button.dataset.mode;
+
+                    document.querySelectorAll('[data-mode]')
+                        .forEach(item => {
+
+                            item.classList.toggle(
+                                'active',
+                                item === button
+                            );
+
+                        });
+
+                    render();
+
+                };
+
+            });
+
+        $('search').oninput = render;
+
+        $('country').onchange = render;
+
+
+        // ==========================================
+        // 07. API RESPONSE HANDLER
+        // ==========================================
+
+        window.receiveListings = function(response) {
+
+            clearTimeout(connectionTimer);
+
+            if (
+                !response ||
+                response.success !== true ||
+                !Array.isArray(response.signers) ||
+                !Array.isArray(response.events) ||
+                !Array.isArray(response.appearances)
+            ) {
+
+                $('status').textContent =
+                    'Database returned an invalid response.';
+
+                console.error(
+                    'Find a Signer API error:',
+                    response
+                );
+
+                return;
+
+            }
+
+            data = {
+                signers: response.signers,
+                events: response.events,
+                appearances: response.appearances
+            };
+
+            $('status').textContent =
+                'Live directory · approved listings only';
+
+            populateCountries();
+
+            render();
+
+            console.log('Find a Signer connected.');
+
+            console.log('API version:', response.version);
+
+            console.log('Signers:', data.signers.length);
+
+            console.log('Events:', data.events.length);
+
+            console.log(
+                'Appearances:',
+                data.appearances.length
+            );
+
+        };
+
+
+        // ==========================================
+        // 08. DATABASE CONNECTION
+        // ==========================================
+
+        function connectDatabase() {
+
+            if (!API_URL) {
+
+                $('status').textContent =
+                    'Preview mode · database not connected';
+
+                render();
+
+                return;
+
+            }
+
+            $('status').textContent =
+                'Loading directory…';
+
+            const script = document.createElement('script');
+
+            script.src =
+                API_URL +
+                '?callback=receiveListings' +
+                '&t=' + Date.now();
+
+            script.onerror = function() {
+
+                clearTimeout(connectionTimer);
+
+                $('status').textContent =
+                    'Database unavailable. Check deployment settings.';
+
+                console.error(
+                    'Unable to connect to Find a Signer API.'
+                );
+
+            };
+
+            connectionTimer = setTimeout(() => {
+
+                $('status').textContent =
+                    'Database connection timed out.';
+
+                console.error(
+                    'Find a Signer API connection timed out.'
+                );
+
+            }, CONNECTION_TIMEOUT);
+
+            document.head.appendChild(script);
+
+        }
+
+
+        // ==========================================
+        // 09. APPLICATION STARTUP
+        // ==========================================
+
+        connectDatabase();
+
+
+        // ==========================================
+        // END OF FIND A SIGNER V1.5.1
+        // ==========================================
+
+    </script>
+
+</body>
+
+</html>
