@@ -140,7 +140,7 @@
 </head>
 
 <body>
-<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.6.2 · Not the production directory · pilot enrichment</div>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.0 · Not the production directory · pilot enrichment</div>
 
     <header>
         <strong>FIND <b>A SIGNER</b></strong>
@@ -202,7 +202,7 @@
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.6.2
+        // Website Version 1.7.0
         // Created for Cloud City Collector
         // ==========================================
 
@@ -314,7 +314,7 @@
             events:[['event','Event'],['type','Type'],['date','Date'],['location','Location'],['country','Country'],['details','Details']]
         };
         const approvedCategories=["Animation (Disney+ Series)","Live Action (Disney+ Series)","Live Action (Original Trilogy)","Live Action (Prequel Trilogy)","Live Action (Sequel Trilogy)","Live Action (Stand Alone Movie)","Behind The Scenes","Gaming"];
-        const pilot={"Signer ID":"SW-dde72a62-bb8","Characters":"Finn (FN-2187)","Category":"Live Action (Sequel Trilogy)","Credits":"Star Wars: The Force Awakens; Star Wars: The Last Jedi; Star Wars: The Rise of Skywalker","Biography":"https://www.imdb.com/name/nm3915784/","Photo URL":"https://lumiere-a.akamaihd.net/v1/images/finn-3-retina_34d3ee5f.jpeg?region=0%2C0%2C1200%2C489","Image Source":"https://www.starwars.com/databank/finn","Image Credit":"© Lucasfilm · UAT reference only","Image License":"","Research Source":"https://www.starwars.com/databank/finn"};
+        const pilot={"Signer ID":"SW-dde72a62-bb8","Characters":"Finn (FN-2187)","Category":"Live Action (Sequel Trilogy)","Credits":"Star Wars: The Force Awakens; Star Wars: The Last Jedi; Star Wars: The Rise of Skywalker","Biography":"https://www.imdb.com/name/nm3915784/","Photo URL":"https://commons.wikimedia.org/wiki/Special:FilePath/John_Boyega_by_Gage_Skidmore.jpg?width=250","Image Source":"https://commons.wikimedia.org/wiki/File:John_Boyega_by_Gage_Skidmore.jpg","Image Credit":"Gage Skidmore · CC BY-SA 3.0 · resized/display cropped","Image License":"https://creativecommons.org/licenses/by-sa/3.0/","Research Source":"https://www.starwars.com/databank/finn"};
         const categoryMatches=(r,c)=>!c||String(r.category||'').split(';').map(v=>v.trim()).includes(c);
         let sortKey='date', direction=1;
         const sortable = key => !['photo','details'].includes(key);
@@ -551,7 +551,7 @@
 
 
         // ==========================================
-        // END OF FIND A SIGNER V1.6.2
+        // END OF FIND A SIGNER V1.7.0
         // ==========================================
 
     </script>
