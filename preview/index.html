@@ -140,7 +140,7 @@
 </head>
 
 <body>
-<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.1 · Not the production directory · unified directory</div>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.2 · Not the production directory · unified directory</div>
 
     <header>
         <strong>FIND <b>A SIGNER</b></strong>
@@ -190,7 +190,7 @@
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.7.1
+        // Website Version 1.7.2
         // Created for Cloud City Collector
         // ==========================================
 
@@ -302,7 +302,7 @@
             events:[['event','Event'],['type','Type'],['date','Date'],['location','Location'],['country','Country'],['details','Details']]
         };
         const approvedCategories=["Animation (Disney+ Series)","Live Action (Disney+ Series)","Live Action (Original Trilogy)","Live Action (Prequel Trilogy)","Live Action (Sequel Trilogy)","Live Action (Stand Alone Movie)","Behind The Scenes","Gaming"];
-        const pilot={"Signer ID":"SW-dde72a62-bb8","Photo URL":"https://commons.wikimedia.org/wiki/Special:FilePath/John_Boyega_by_Gage_Skidmore.jpg?width=250","Image Source":"https://commons.wikimedia.org/wiki/File:John_Boyega_by_Gage_Skidmore.jpg","Image Credit":"Gage Skidmore · CC BY-SA 3.0 · resized/display cropped","Image License":"https://creativecommons.org/licenses/by-sa/3.0/"};
+        const pilot={"SW-dde72a62-bb8":"https://lazor-hub.github.io/find-a-signer/preview/images/john-boyega.jpg","SW-Q207873":"https://lazor-hub.github.io/find-a-signer/preview/images/mary-elizabeth-winstead.jpg","SW-Q230335":"https://lazor-hub.github.io/find-a-signer/preview/images/katee-sackhoff.jpg","SW-Q7519089":"https://lazor-hub.github.io/find-a-signer/preview/images/simon-kassianides.jpg","SW-Q726142":"https://lazor-hub.github.io/find-a-signer/preview/images/giancarlo-esposito.jpg"};
         const categoryMatches=(r,c)=>!c||String(r.category||'').split(';').map(v=>v.trim()).includes(c);
         let sortKey='date', direction=1;
         const sortable = key => !['photo','details'].includes(key);
@@ -423,7 +423,7 @@
             }
 
             data = {
-                signers: response.signers.map(s=>sameId(s['Signer ID'],pilot['Signer ID'])?{...s,...Object.fromEntries(Object.entries(pilot).filter(([k,v])=>k!=='Signer ID'&&(!s[k]||k==='Biography'||k==='Photo URL')))}:s),
+                signers: response.signers.map(s=>pilot[s['Signer ID']]?{...s,'Photo URL':pilot[s['Signer ID']],'Image Credit':'','Image Source':'','Image License':''}:s),
                 events: response.events,
                 appearances: response.appearances
             };
@@ -515,7 +515,7 @@
 
 
         // ==========================================
-        // END OF FIND A SIGNER V1.7.1
+        // END OF FIND A SIGNER V1.7.2
         // ==========================================
 
     </script>
