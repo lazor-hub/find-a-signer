@@ -167,8 +167,7 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
 #search::placeholder { color:#c3ccda; opacity:1; }
 </style>
 <meta name="robots" content="noindex,nofollow">
-<style>.masthead-quote{white-space:normal;text-align:center;max-width:100%;display:block}.masthead{flex-wrap:wrap}</style><!-- Approved UI release: 2027-01-01 -->
-<style>
+<style>.masthead-quote{white-space:normal;text-align:center;max-width:100%;display:block}.masthead{flex-wrap:wrap}</style><style>
 /* Mobile search layout hotfix */
 @media (max-width:760px) {
   .controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
@@ -177,7 +176,51 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
   .controls #country, .controls #clear, .controls #category { width:100%; min-width:0; }
 }
 </style>
-</head>
+<style>
+@media(max-width:760px){
+main h1{margin-top:20px}
+#grid.mobile-appearances table{background:transparent}
+#grid.mobile-appearances tr{display:grid;grid-template-columns:100px minmax(0,1fr);gap:5px 14px;background:#131e30;padding:16px}
+#grid.mobile-appearances td{display:block;padding:2px 0;min-width:0}
+#grid.mobile-appearances td::before{display:none}
+#grid.mobile-appearances td[data-label=""]{grid-column:1;grid-row:1 / span 4}
+#grid.mobile-appearances .portrait,#grid.mobile-appearances .photo-placeholder{width:100px;height:125px}
+#grid.mobile-appearances td[data-label="Signer"]{grid-column:2;font-size:20px;font-weight:700}
+#grid.mobile-appearances td[data-label="Star Wars character"],#grid.mobile-appearances td[data-label="Category"],#grid.mobile-appearances td[data-label="Country"]{grid-column:2}
+#grid.mobile-appearances td[data-label="Category"],#grid.mobile-appearances td[data-label="Country"]{font-size:12px;color:#aeb9cc}
+#grid.mobile-appearances td[data-label="Country"]{grid-row:4}
+#grid.mobile-appearances td[data-label="Event"]{grid-column:1/-1;border-top:1px solid #344158;padding-top:12px;margin-top:8px;font-weight:600}
+#grid.mobile-appearances td[data-label="Date"],#grid.mobile-appearances td[data-label="Location"],#grid.mobile-appearances td.mobile-details{grid-column:1/-1}
+#grid.mobile-appearances td[data-label="Date"]::before{display:inline;content:"Date · ";font-size:inherit}
+#grid.mobile-appearances .mobile-details button{width:100%;border:1px solid #ffe81f;color:#ffe81f;background:transparent;margin-top:8px;padding:10px}
+#grid.mobile-appearances .photo-button{padding:0;border:0;background:transparent}
+}
+@media(min-width:761px){td.mobile-details{display:none}.photo-button{padding:0;border:0;background:transparent}}
+</style><style>
+@media(max-width:760px){
+#grid.mobile-appearances tr{background:#1c2736;border-color:#344357;border-radius:16px;gap:7px 10px;padding:16px}
+#grid.mobile-appearances .portrait{border-radius:14px}
+#grid.mobile-appearances td[data-label="Signer"]{font-size:clamp(20px,5.8vw,25px);line-height:1.25}
+#grid.mobile-appearances .profile-link,#grid.mobile-appearances td[data-label="Event"] a{text-decoration:none}
+#grid.mobile-appearances td[data-label="Star Wars character"]{font-weight:700;font-size:17px}
+#grid.mobile-appearances td[data-label="Category"],#grid.mobile-appearances td[data-label="Country"]{font-size:14px;color:#a8b5c7}
+#grid.mobile-appearances td[data-label="Event"]{border-color:#344357;font-size:18px;padding-top:20px;margin-top:14px}
+#grid.mobile-appearances td[data-label="Date"]::before{display:none}
+#grid.mobile-appearances .desktop-location,#grid.mobile-appearances .desktop-date{display:none}
+#grid.mobile-appearances .mobile-meta{display:flex;align-items:flex-start;gap:9px;color:#f1f5f9}
+#grid.mobile-appearances .mobile-meta svg{flex:0 0 16px;margin-top:3px;color:#a8b5c7}
+#grid.mobile-appearances .mobile-details button{font-weight:700;font-size:18px;border-radius:11px;padding:12px}
+}
+@media(min-width:761px){.mobile-meta,.mobile-flag,.mobile-category{display:none}}
+@media(max-width:760px){#grid.mobile-appearances .desktop-category{display:none}}
+</style><style>
+.profile-head{align-items:flex-start}.profile-head h2{margin:0 0 8px}.profile-head h3{margin:12px 0 4px;font-size:clamp(15px,4vw,18px);overflow-wrap:normal}.profile-head .portrait{flex-shrink:0}.profile-head p{margin:0}.imdb-badge a{display:inline-block;background:#ffe81f;color:#111827;padding:3px 8px;border-radius:5px;font-weight:800;text-decoration:none}.profile-credits{border-top:1px solid #344357;margin-top:20px;padding:12px 0}.profile-credits h3{margin:0 0 8px}.profile-credits ul{padding-left:22px;line-height:1.6}.profile-event h3{color:#e9ad55;margin:4px 0}.profile-date{display:flex;align-items:center;gap:10px}.profile-actions{display:grid;grid-auto-rows:1fr;gap:10px}.profile-action{position:relative;display:flex;min-height:58px}.profile-action a{display:flex;align-items:center;text-align:left;width:100%;border:1px solid #ffe81f;border-radius:10px;padding:10px 14px 10px 48px;color:#ffe81f;text-decoration:none;font-weight:600;overflow-wrap:anywhere}.profile-action svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#ffe81f;pointer-events:none}.profile-action a:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:760px){#grid.mobile-appearances td[data-label="Signer"]{border-bottom:1px solid #52647a;padding-bottom:8px;color:#eef0f5}#grid.mobile-appearances td[data-label="Event"]{color:#e9ad55}#grid.mobile-appearances .desktop-card-link{display:none}#grid.mobile-appearances .mobile-card-text{display:inline}dialog{padding:16px}.profile-head{gap:12px}.profile-head>div{min-width:0;flex:1}.profile-head h3{font-size:clamp(12px,3.4vw,16px);word-break:normal;overflow-wrap:normal;text-wrap:pretty}.profile-head:has(h3) .portrait{width:clamp(64px,19vw,90px)}.profile-head .portrait{width:clamp(72px,23vw,100px);height:auto;aspect-ratio:4/5}.profile-head h2{overflow-wrap:anywhere}}
+@media(min-width:761px){.mobile-card-text{display:none}}
+/* v1.11.1 — preserve full character names and compact profile header */
+.profile-head h3{overflow-wrap:normal;word-break:normal}
+@media(max-width:760px){.profile-head h3{font-size:clamp(12px,3.4vw,16px)}.profile-head h3.single-character{white-space:nowrap}.profile-head .portrait{flex-shrink:0}}
+</style></head>
 
 <body>
 
@@ -198,9 +241,9 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
 
             <input
                 id="search" list="search-suggestions" autocomplete="off"
-                placeholder="Search signers, characters, titles…"
-                aria-label="Search"
-            >
+               
+                aria-label="Search signers, characters, films and series"
+             placeholder="Search signers, characters, titles…">
 
             
             <select id="category" aria-label="Category"><option value="">All categories</option></select>
@@ -228,7 +271,7 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.9.3 (Production)
+        // Website Version 1.11.1 (Production)
         // Created for Cloud City Collector
         // ==========================================
 
@@ -366,8 +409,11 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
         function showProfile(id){
             const signer=data.signers.find(s=>sameId(s['Signer ID'],id)); if(!signer)return;
             const rows=rowsFor(data.appearances,data.signers,data.events,data.appearances,'appearances').filter(r=>sameId(r.signer['Signer ID'],id)).sort((a,b)=>compareRows(a,b,'date',1));
-            const field=(label,value)=>'<p><b>'+esc(label)+'</b><br>'+esc(value||'Not yet recorded')+'</p>';
-            $('profile-body').innerHTML='<div class="profile-head">'+photo(signer['Photo URL'],signer.Name)+'<h2 id="profile-title">'+esc(signer.Name)+'</h2></div>'+field('Star Wars characters',signer.Characters)+field('Film, television and gaming credits',signer.Credits)+field('Categories',signer.Category)+link(signer.Biography,'IMDb')+'<h3>Listed signing opportunities</h3>'+rows.map(r=>'<div class="profile-event"><b>'+esc(r.event)+'</b><p>'+esc(r.date)+' · '+esc(r.country)+'<br>'+mapLink(r.eventRecord,r.location||r.country)+'</p>'+((r.record['Booking URL']&&!/monopolyeventssendin/i.test(r.record['Booking URL'])&&link(r.record['Booking URL'],'Book autograph'))||'<span>Autograph booking not available</span>')+'</div>').join('');
+            const icons={map:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',book:'<path d="M12 20h9M16 4l4 4-11 11-5 1 1-5z"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'};
+            const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
+            const action=(url,label,k)=>{const html=link(url,label);return html?'<div class="profile-action">'+html+icon(k)+'</div>':'';};
+            const credits=String(signer.Credits||'').split(';').map(v=>v.trim()).filter(Boolean);
+            $('profile-body').innerHTML='<div class="profile-head">'+photo(signer['Photo URL'],signer.Name)+'<div><h2 id="profile-title">'+esc(signer.Name)+'</h2><div class="imdb-badge">'+link(signer.Biography,'IMDb ↗')+'</div><h3'+(/^Finn\s*\(FN-2187\)$/i.test(String(signer.Characters||'').trim())?' class="single-character"':'')+'>'+esc(signer.Characters||'—')+'</h3><p>'+esc(String(signer.Category||'').replace(/ \(([^)]+)\)/g,' · $1'))+'</p></div></div><section class="profile-credits"><h3>Credits</h3><ul>'+credits.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></section>'+rows.map(r=>'<div class="profile-event"><h3>'+esc(r.event)+'</h3><p class="profile-date">'+icon('date')+esc(r.date)+'</p><div class="profile-actions">'+action(r.eventRecord.Website,'Event website','web')+(r.location?action('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.eventRecord.Venue,r.eventRecord.City,r.country].filter(Boolean).join(', ')),r.location,'map'):'')+((r.record['Booking URL']&&!/monopolyeventssendin/i.test(r.record['Booking URL'])&&action(r.record['Booking URL'],'Book autograph','book'))||'<span>Autograph booking not available</span>')+'</div></div>').join('');
             $('profile').showModal();
         }
         $('close-profile').onclick=()=>$('profile').close();
@@ -390,6 +436,7 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
         }
         function render() {
             const cols=columns[mode];
+            $('grid').classList.toggle('mobile-appearances',mode==='appearances');
             $('category').disabled=mode==='events';
             const rows=rowsFor(data[mode],data.signers,data.events,data.appearances,mode)
                 .filter(r=>matches(r,$('search').value,$('country').value,mode) && (mode==='events'||categoryMatches(r,$('category').value)))
@@ -397,13 +444,23 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
             $('count').textContent=rows.length+' matching signing opportunities';
             const cell=(r,k)=>{
                 if(k==='photo') return photo(r.photo,r.name)+(r.signer['Image Credit']?'<small style="display:block;font-size:10px;max-width:100px">'+link(r.signer['Image Source'],r.signer['Image Credit'])+' '+link(r.signer['Image License'],'Licence')+'</small>':'');
-                if(k==='event') return link(r.eventRecord.Website,r.event)||esc(r.event||'—');
-                if(k==='name') return '<button type="button" class="profile-link" data-signer="'+esc(r.signer['Signer ID'])+'">'+esc(r.name||'—')+'</button>';
-                if(k==='location') return mapLink(r.eventRecord,'📍 '+(r.location||r.country))||'—';
+                if(k==='event') return mode==='appearances'?'<span class="desktop-card-link">'+(link(r.eventRecord.Website,r.event)||esc(r.event||'—'))+'</span><span class="mobile-card-text">'+esc(r.event||'—')+'</span>':link(r.eventRecord.Website,r.event)||esc(r.event||'—');
+                if(k==='name') return (mode==='appearances'?'<span class="mobile-card-text">'+esc(r.name||'—')+'</span><span class="desktop-card-link">':'')+'<button type="button" class="profile-link" data-signer="'+esc(r.signer['Signer ID'])+'">'+esc(r.name||'—')+'</button>'+(mode==='appearances'?'</span>':'');
+                if(mode==='appearances'){
+const icon=(path)=>'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+const meta=(i,v)=>'<span class="mobile-meta">'+i+'<span>'+esc(v||'—')+'</span></span>';
+const prettyDate=v=>String(v||'').replace(/(\d{4})[\/-](\d{2})[\/-](\d{2})/g,(_,y,m,d)=>new Date(Date.UTC(+y,+m-1,+d)).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}));
+if(k==='date')return '<span class="desktop-date">'+esc(r.date||'—')+'</span>'+meta(icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),prettyDate(r.date));
+if(k==='location')return '<span class="desktop-location">'+(mapLink(r.eventRecord,r.location||r.country)||'—')+'</span>'+meta(icon('<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'),r.location||r.country);
+if(k==='category')return '<span class="desktop-category">'+esc(r.category||'—')+'</span><span class="mobile-category">'+esc(String(r.category||'—').replace(/ \(([^)]+)\)/g,' · $1'))+'</span>';
+if(k==='country'){const codes={'United Kingdom':'GB','United States':'US','Canada':'CA','France':'FR','Germany':'DE','Australia':'AU','Ireland':'IE','Japan':'JP','Spain':'ES','Italy':'IT','Netherlands':'NL'};const code=codes[r.country];return (code?'<span class="mobile-flag" aria-hidden="true">'+Array.from(code,c=>String.fromCodePoint(127397+c.charCodeAt(0))).join('')+' </span>':'')+esc(r.country||'—');}
+}
+if(k==='location') return mapLink(r.eventRecord,'📍 '+(r.location||r.country))||'—';
                 if(k==='details') return r.record['Booking URL'] && !/monopolyeventssendin/i.test(r.record['Booking URL']) ? (link(r.record['Booking URL'],r.details||'Check price / book')||esc(r.details||'Not confirmed')) : esc(r.details||'—');
+
                 return esc(r[k]||'—');
             };
-            $('grid').innerHTML=rows.length?'<table><thead><tr>'+cols.map(([k,label])=>'<th scope="col"'+(sortKey===k?' aria-sort="'+(direction===1?'ascending':'descending')+'"':'')+'>'+(sortable(k)?'<button type="button" data-sort="'+k+'">'+esc(label)+(sortKey===k?(direction===1?' ↑':' ↓'):' ↕')+'</button>':esc(label))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(([k,label])=>'<td data-label="'+esc(label)+'"><span>'+cell(r,k)+'</span></td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>No matching approved listings.</p>';
+            $('grid').innerHTML=rows.length?'<table><thead><tr>'+cols.map(([k,label])=>'<th scope="col"'+(sortKey===k?' aria-sort="'+(direction===1?'ascending':'descending')+'"':'')+'>'+(sortable(k)?'<button type="button" data-sort="'+k+'">'+esc(label)+(sortKey===k?(direction===1?' ↑':' ↓'):' ↕')+'</button>':esc(label))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(([k,label])=>'<td data-label="'+esc(label)+'"><span>'+cell(r,k)+'</span></td>').join('')+(mode==='appearances'?'<td class="mobile-details"><button type="button" data-signer="'+esc(r.signer['Signer ID'])+'">View signing details</button></td>':'')+'</tr>').join('')+'</tbody></table>':'<p>No matching approved listings.</p>';
             $('grid').querySelectorAll('img.portrait').forEach(img=>{ const fallback=()=>{img.outerHTML=placeholder;}; img.addEventListener('error',fallback,{once:true}); if(img.complete&&!img.naturalWidth) fallback(); });
             $('grid').querySelectorAll('[data-signer]').forEach(btn=>btn.onclick=()=>showProfile(btn.dataset.signer));
             $('grid').querySelectorAll('[data-sort]').forEach(btn=>btn.onclick=()=>{const key=btn.dataset.sort;direction=sortKey===key?-direction:1;sortKey=key;render();$('grid').querySelector('[data-sort="'+key+'"]')?.focus();});
