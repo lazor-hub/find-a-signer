@@ -122,8 +122,8 @@
         .directory { overflow-x: auto; }
         table { width:100%; border-collapse:collapse; background:#131e30; font-size:14px; }
         th,td { padding:12px; text-align:left; border-bottom:1px solid #344158; vertical-align:middle; }
-        th { background:#152034; }
-        th button { padding:4px; border:0; text-align:left; background:transparent; color:#e9ad55; }
+        th { background:#152034; color:#ffe81f; }
+        th button { padding:4px; border:0; text-align:left; background:transparent; color:#ffe81f; }
         .portrait { width:64px; height:80px; object-fit:cover; display:block; }
         .photo-placeholder { display:grid; place-items:center; width:64px; height:80px; background:#293447; border-radius:8px; font-size:11px; text-align:center; color:#aeb9cc; }
         td a { display:inline-block; margin-right:8px; }
@@ -147,10 +147,10 @@ dialog::backdrop {background:#000b}
 </head>
 
 <body>
-<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.8.1 · Not the production directory · unified directory</div>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.8.2 · Not the production directory · unified directory</div>
 
     <header>
-        <strong style="color:#fff">FIND A SIGNER</strong>
+        <strong style="color:#fff">FIND <span style="color:#ffe81f">A SIGNER</span></strong>
         <small style="color:#ffe81f;font-weight:700">STAR WARS AUTOGRAPH NEWS</small>
     </header>
 
@@ -169,14 +169,15 @@ dialog::backdrop {background:#000b}
 
             <input
                 id="search" list="search-suggestions" autocomplete="off"
-                placeholder="Search signers, characters, credits, dates, locations…"
+                placeholder="Search here for signers, characters and titles of all your favourite Star Wars content"
                 aria-label="Search"
             >
 
+            
+            <select id="category" aria-label="Category"><option value="">All categories</option></select>
             <select id="country" aria-label="Country">
                 <option value="">All countries</option>
             </select>
-            <select id="category" aria-label="Category"><option value="">All categories</option></select>
             <button id="clear" type="button">Clear filters</button>
         </div>
 
@@ -198,7 +199,7 @@ dialog::backdrop {background:#000b}
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.8.1
+        // Website Version 1.8.2
         // Created for Cloud City Collector
         // ==========================================
 
@@ -543,7 +544,7 @@ dialog::backdrop {background:#000b}
 
 
         // ==========================================
-        // END OF FIND A SIGNER V1.8.1
+        // END OF FIND A SIGNER V1.8.2
         // ==========================================
 
     </script>
