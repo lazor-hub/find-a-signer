@@ -135,12 +135,19 @@
           td::before { content:attr(data-label); color:#aeb9cc; font-size:12px; }
           td:first-child::before { content:""; }
         }
-        </style>
+        .profile-link {background:none;border:0;padding:0;color:#e9ad55;text-decoration:underline;text-align:left;font:inherit;cursor:pointer}
+dialog {background:#131e30;color:#eef0f5;border:1px solid #344158;border-radius:14px;width:min(680px,94%);max-height:85vh;padding:24px;overflow:auto}
+dialog::backdrop {background:#000b}
+.profile-head {display:flex;gap:20px;align-items:center}
+.profile-head .portrait {width:100px;height:125px}
+.profile-close {float:right}
+.profile-event {border-top:1px solid #344158;padding:12px 0}
+</style>
 <meta name="robots" content="noindex,nofollow">
 </head>
 
 <body>
-<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.7.3 · Not the production directory · unified directory</div>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.8.0 · Not the production directory · unified directory</div>
 
     <header>
         <strong>FIND <b>A SIGNER</b></strong>
@@ -161,7 +168,7 @@
         <div class="controls">
 
             <input
-                id="search"
+                id="search" list="search-suggestions" autocomplete="off"
                 placeholder="Search signers, characters, credits, dates, locations…"
                 aria-label="Search"
             >
@@ -173,7 +180,9 @@
             <button id="clear" type="button">Clear filters</button>
         </div>
 
-        <div id="status" role="status"></div>
+        <datalist id="search-suggestions"></datalist>
+<dialog id="profile" aria-labelledby="profile-title"><button class="profile-close" id="close-profile" type="button" aria-label="Close profile">Close ×</button><div id="profile-body"></div></dialog>
+<div id="status" role="status"></div>
 
         <p id="count" aria-live="polite"></p>
         <div id="grid" class="directory"></div>
@@ -189,7 +198,7 @@
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.7.3
+        // Website Version 1.8.0
         // Created for Cloud City Collector
         // ==========================================
 
@@ -318,8 +327,27 @@
                 return row;
             });
         }
+        const aliases={rotj:'return of the jedi',anh:'a new hope',esb:'empire strikes back',tpm:'phantom menace',aotc:'attack of the clones',rots:'revenge of the sith',tfa:'force awakens',tlj:'last jedi',tros:'rise of skywalker',mando:'mandalorian',tcw:'clone wars',uk:'united kingdom'};
+        function searchTerms(query){return normalize(query).split(' ').filter(Boolean).flatMap(t=>(aliases[t]||t).split(' '));}
+        function mapLink(event,label){
+            const place=[event.Venue,event.City,event.Country].filter(Boolean).join(', ');
+            return place?link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place),label||place):'';
+        }
+        function showProfile(id){
+            const signer=data.signers.find(s=>sameId(s['Signer ID'],id)); if(!signer)return;
+            const rows=rowsFor(data.appearances,data.signers,data.events,data.appearances,'appearances').filter(r=>sameId(r.signer['Signer ID'],id)).sort((a,b)=>compareRows(a,b,'date',1));
+            const field=(label,value)=>'<p><b>'+esc(label)+'</b><br>'+esc(value||'Not yet recorded')+'</p>';
+            $('profile-body').innerHTML='<div class="profile-head">'+photo(signer['Photo URL'],signer.Name)+'<h2 id="profile-title">'+esc(signer.Name)+'</h2></div>'+field('Star Wars characters',signer.Characters)+field('Film, television and gaming credits',signer.Credits)+field('Categories',signer.Category)+link(signer.Biography,'IMDb')+'<h3>Listed signing opportunities</h3>'+rows.map(r=>'<div class="profile-event"><b>'+esc(r.event)+'</b><p>'+esc(r.date)+' · '+esc(r.country)+'<br>'+mapLink(r.eventRecord,r.location||r.country)+'<br>'+esc(r.details)+'</p>'+link(r.record['Booking URL']||r.eventRecord.Website,'Official details')+'</div>').join('');
+            $('profile').showModal();
+        }
+        $('close-profile').onclick=()=>$('profile').close();
+        $('profile').addEventListener('click',e=>{if(e.target===$('profile')){const r=$('profile').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('profile').close();}});
+        function suggestions(){
+            const values=new Set(data.signers.flatMap(s=>[s.Name,...String(s.Characters||'').split(';'),...String(s.Credits||'').split(';')]).map(x=>String(x||'').trim()).filter(Boolean));
+            $('search-suggestions').replaceChildren(...Array.from(values).sort().map(v=>{const o=document.createElement('option');o.value=v;return o;}));
+        }
         function matches(row,query,country,currentMode) {
-            return normalize(query).split(' ').filter(Boolean).every(term=>row.search.includes(term)) &&
+            return searchTerms(query).every(term=>row.search.includes(term)) &&
                 (!country || (currentMode==='signers'?row.related.some(e=>e.Country===country):row.country===country));
         }
         function compareRows(a,b,key,dir) {
@@ -339,12 +367,14 @@
             const cell=(r,k)=>{
                 if(k==='photo') return photo(r.photo,r.name)+(r.signer['Image Credit']?'<small style="display:block;font-size:10px;max-width:100px">'+link(r.signer['Image Source'],r.signer['Image Credit'])+' '+link(r.signer['Image License'],'Licence')+'</small>':'');
                 if(k==='event') return link(r.eventRecord.Website,r.event)||esc(r.event||'—');
-                if(k==='name') return link(r.signer.Biography,r.name)||esc(r.name||'—');
+                if(k==='name') return '<button type="button" class="profile-link" data-signer="'+esc(r.signer['Signer ID'])+'">'+esc(r.name||'—')+'</button>';
+                if(k==='location') return mapLink(r.eventRecord,'📍 '+(r.location||r.country))||'—';
                 if(k==='details') return [esc(r.details),link(r.record['Booking URL']||r.eventRecord.Website,'Official details'),link(r.record['Source URL'],'Source')].filter(Boolean).join(' ')||'—';
                 return esc(r[k]||'—');
             };
             $('grid').innerHTML=rows.length?'<table><thead><tr>'+cols.map(([k,label])=>'<th scope="col"'+(sortKey===k?' aria-sort="'+(direction===1?'ascending':'descending')+'"':'')+'>'+(sortable(k)?'<button type="button" data-sort="'+k+'">'+esc(label)+(sortKey===k?(direction===1?' ↑':' ↓'):' ↕')+'</button>':esc(label))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(([k,label])=>'<td data-label="'+esc(label)+'"><span>'+cell(r,k)+'</span></td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>No matching approved listings.</p>';
             $('grid').querySelectorAll('img.portrait').forEach(img=>{ const fallback=()=>{img.outerHTML=placeholder;}; img.addEventListener('error',fallback,{once:true}); if(img.complete&&!img.naturalWidth) fallback(); });
+            $('grid').querySelectorAll('[data-signer]').forEach(btn=>btn.onclick=()=>showProfile(btn.dataset.signer));
             $('grid').querySelectorAll('[data-sort]').forEach(btn=>btn.onclick=()=>{const key=btn.dataset.sort;direction=sortKey===key?-direction:1;sortKey=key;render();$('grid').querySelector('[data-sort="'+key+'"]')?.focus();});
         }
 
@@ -428,6 +458,7 @@
                 'Live directory · approved listings only';
 
             populateCountries();
+            suggestions();
 
             render();
 
@@ -511,7 +542,7 @@
 
 
         // ==========================================
-        // END OF FIND A SIGNER V1.7.3
+        // END OF FIND A SIGNER V1.8.0
         // ==========================================
 
     </script>
