@@ -147,11 +147,11 @@ dialog::backdrop {background:#000b}
 </head>
 
 <body>
-<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.8.0 · Not the production directory · unified directory</div>
+<div style="background:#e9ad55;color:#111827;text-align:center;padding:12px;font-weight:bold">UAT PREVIEW · v1.8.1 · Not the production directory · unified directory</div>
 
     <header>
-        <strong>FIND <b>A SIGNER</b></strong>
-        <small>STAR WARS • WORLDWIDE</small>
+        <strong style="color:#fff">FIND A SIGNER</strong>
+        <small style="color:#ffe81f;font-weight:700">STAR WARS AUTOGRAPH NEWS</small>
     </header>
 
     <main>
@@ -198,7 +198,7 @@ dialog::backdrop {background:#000b}
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.8.0
+        // Website Version 1.8.1
         // Created for Cloud City Collector
         // ==========================================
 
@@ -305,7 +305,7 @@ dialog::backdrop {background:#000b}
             return placeholder;
         }
         const columns = {
-            appearances:[['photo','Photo'],['name','Signer'],['characters','Star Wars character'],['category','Category'],['event','Event'],['date','Date'],['location','Location'],['country','Country'],['details','Details']],
+            appearances:[['photo','Photo'],['name','Signer'],['characters','Star Wars character'],['category','Category'],['event','Event'],['date','Date'],['location','Location'],['country','Country'],['details','Autograph price']],
             signers:[['photo','Photo'],['name','Signer'],['characters','Star Wars character'],['category','Category'],['credits','Credits'],['details','Details']],
             events:[['event','Event'],['type','Type'],['date','Date'],['location','Location'],['country','Country'],['details','Details']]
         };
@@ -313,7 +313,7 @@ dialog::backdrop {background:#000b}
         const pilot={"SW-dde72a62-bb8":"https://lazor-hub.github.io/find-a-signer/preview/images/john-boyega.jpg","SW-Q207873":"https://lazor-hub.github.io/find-a-signer/preview/images/mary-elizabeth-winstead.jpg","SW-Q230335":"https://lazor-hub.github.io/find-a-signer/preview/images/katee-sackhoff.jpg","SW-Q7519089":"https://lazor-hub.github.io/find-a-signer/preview/images/simon-kassianides.jpg","SW-Q726142":"https://lazor-hub.github.io/find-a-signer/preview/images/giancarlo-esposito.jpg"};
         const categoryMatches=(r,c)=>!c||String(r.category||'').split(';').map(v=>v.trim()).includes(c);
         let sortKey='date', direction=1;
-        const sortable = key => !['photo','details'].includes(key);
+        const sortable = key => key!=='photo';
         function resetSort() { sortKey=mode==='signers'?'name':'date'; direction=1; }
         function rowsFor(records, signers, events, appearances, currentMode) {
             return records.map(record=>{
@@ -337,7 +337,7 @@ dialog::backdrop {background:#000b}
             const signer=data.signers.find(s=>sameId(s['Signer ID'],id)); if(!signer)return;
             const rows=rowsFor(data.appearances,data.signers,data.events,data.appearances,'appearances').filter(r=>sameId(r.signer['Signer ID'],id)).sort((a,b)=>compareRows(a,b,'date',1));
             const field=(label,value)=>'<p><b>'+esc(label)+'</b><br>'+esc(value||'Not yet recorded')+'</p>';
-            $('profile-body').innerHTML='<div class="profile-head">'+photo(signer['Photo URL'],signer.Name)+'<h2 id="profile-title">'+esc(signer.Name)+'</h2></div>'+field('Star Wars characters',signer.Characters)+field('Film, television and gaming credits',signer.Credits)+field('Categories',signer.Category)+link(signer.Biography,'IMDb')+'<h3>Listed signing opportunities</h3>'+rows.map(r=>'<div class="profile-event"><b>'+esc(r.event)+'</b><p>'+esc(r.date)+' · '+esc(r.country)+'<br>'+mapLink(r.eventRecord,r.location||r.country)+'<br>'+esc(r.details)+'</p>'+link(r.record['Booking URL']||r.eventRecord.Website,'Official details')+'</div>').join('');
+            $('profile-body').innerHTML='<div class="profile-head">'+photo(signer['Photo URL'],signer.Name)+'<h2 id="profile-title">'+esc(signer.Name)+'</h2></div>'+field('Star Wars characters',signer.Characters)+field('Film, television and gaming credits',signer.Credits)+field('Categories',signer.Category)+link(signer.Biography,'IMDb')+'<h3>Listed signing opportunities</h3>'+rows.map(r=>'<div class="profile-event"><b>'+esc(r.event)+'</b><p>'+esc(r.date)+' · '+esc(r.country)+'<br>'+mapLink(r.eventRecord,r.location||r.country)+'<br>'+esc(r.details)+'</p>'+link(r.record['Booking URL']||r.eventRecord.Website,'Official details')+' '+link(r.record['Source URL'],'Source')+'</div>').join('');
             $('profile').showModal();
         }
         $('close-profile').onclick=()=>$('profile').close();
@@ -352,6 +352,7 @@ dialog::backdrop {background:#000b}
         }
         function compareRows(a,b,key,dir) {
             const x=key==='date'?a.dateKey:a[key], y=key==='date'?b.dateKey:b[key];
+            if(key==='details' && a.record.Currency===b.record.Currency && a.details && b.details && Number.isFinite(Number(a.record['Autograph Price'])) && Number.isFinite(Number(b.record['Autograph Price']))) return dir*(Number(a.record['Autograph Price'])-Number(b.record['Autograph Price']));
             if(!x&&!y) return 0;
             if(!x) return 1;
             if(!y) return -1;
@@ -369,7 +370,7 @@ dialog::backdrop {background:#000b}
                 if(k==='event') return link(r.eventRecord.Website,r.event)||esc(r.event||'—');
                 if(k==='name') return '<button type="button" class="profile-link" data-signer="'+esc(r.signer['Signer ID'])+'">'+esc(r.name||'—')+'</button>';
                 if(k==='location') return mapLink(r.eventRecord,'📍 '+(r.location||r.country))||'—';
-                if(k==='details') return [esc(r.details),link(r.record['Booking URL']||r.eventRecord.Website,'Official details'),link(r.record['Source URL'],'Source')].filter(Boolean).join(' ')||'—';
+                if(k==='details') return esc(r.details||'—');
                 return esc(r[k]||'—');
             };
             $('grid').innerHTML=rows.length?'<table><thead><tr>'+cols.map(([k,label])=>'<th scope="col"'+(sortKey===k?' aria-sort="'+(direction===1?'ascending':'descending')+'"':'')+'>'+(sortable(k)?'<button type="button" data-sort="'+k+'">'+esc(label)+(sortKey===k?(direction===1?' ↑':' ↓'):' ↕')+'</button>':esc(label))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(([k,label])=>'<td data-label="'+esc(label)+'"><span>'+cell(r,k)+'</span></td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>No matching approved listings.</p>';
@@ -542,7 +543,7 @@ dialog::backdrop {background:#000b}
 
 
         // ==========================================
-        // END OF FIND A SIGNER V1.8.0
+        // END OF FIND A SIGNER V1.8.1
         // ==========================================
 
     </script>
