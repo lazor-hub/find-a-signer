@@ -168,6 +168,15 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
 </style>
 <meta name="robots" content="noindex,nofollow">
 <style>.masthead-quote{white-space:normal;text-align:center;max-width:100%;display:block}.masthead{flex-wrap:wrap}</style><!-- Approved UI release: 2027-01-01 -->
+<style>
+/* Mobile search layout hotfix */
+@media (max-width:760px) {
+  .controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+  .controls #search { grid-column:1 / -1; width:100%; min-width:0; max-width:none; flex:none; font-size:16px; padding-right:10px; }
+  .controls #category { grid-column:1 / -1; }
+  .controls #country, .controls #clear, .controls #category { width:100%; min-width:0; }
+}
+</style>
 </head>
 
 <body>
