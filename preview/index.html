@@ -215,7 +215,7 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
 
         // ==========================================
         // FIND A SIGNER
-        // Website Version 1.9.0
+        // Website Version 1.9.3 (UAT 7)
         // Created for Cloud City Collector
         // ==========================================
 
@@ -322,7 +322,7 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
             return placeholder;
         }
         const columns = {
-            appearances:[['photo',''],['name','Signer'],['characters','Star Wars character'],['category','Category'],['event','Event'],['date','Date'],['location','Location'],['country','Country'],['details','Autograph price']],
+            appearances:[['photo',''],['name','Signer'],['characters','Star Wars character'],['category','Category'],['event','Event'],['date','Date'],['location','Location'],['country','Country']],
             signers:[['photo',''],['name','Signer'],['characters','Star Wars character'],['category','Category'],['credits','Credits'],['details','Details']],
             events:[['event','Event'],['type','Type'],['date','Date'],['location','Location'],['country','Country'],['details','Details']]
         };
@@ -354,7 +354,7 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
             const signer=data.signers.find(s=>sameId(s['Signer ID'],id)); if(!signer)return;
             const rows=rowsFor(data.appearances,data.signers,data.events,data.appearances,'appearances').filter(r=>sameId(r.signer['Signer ID'],id)).sort((a,b)=>compareRows(a,b,'date',1));
             const field=(label,value)=>'<p><b>'+esc(label)+'</b><br>'+esc(value||'Not yet recorded')+'</p>';
-            $('profile-body').innerHTML='<div class="profile-head">'+photo(signer['Photo URL'],signer.Name)+'<h2 id="profile-title">'+esc(signer.Name)+'</h2></div>'+field('Star Wars characters',signer.Characters)+field('Film, television and gaming credits',signer.Credits)+field('Categories',signer.Category)+link(signer.Biography,'IMDb')+'<h3>Listed signing opportunities</h3>'+rows.map(r=>'<div class="profile-event"><b>'+esc(r.event)+'</b><p>'+esc(r.date)+' · '+esc(r.country)+'<br>'+mapLink(r.eventRecord,r.location||r.country)+'<br>'+esc(r.details)+'</p>'+link(r.record['Booking URL']||r.eventRecord.Website,'Official details')+' '+link(r.record['Source URL'],'Source')+'</div>').join('');
+            $('profile-body').innerHTML='<div class="profile-head">'+photo(signer['Photo URL'],signer.Name)+'<h2 id="profile-title">'+esc(signer.Name)+'</h2></div>'+field('Star Wars characters',signer.Characters)+field('Film, television and gaming credits',signer.Credits)+field('Categories',signer.Category)+link(signer.Biography,'IMDb')+'<h3>Listed signing opportunities</h3>'+rows.map(r=>'<div class="profile-event"><b>'+esc(r.event)+'</b><p>'+esc(r.date)+' · '+esc(r.country)+'<br>'+mapLink(r.eventRecord,r.location||r.country)+'</p>'+((r.record['Booking URL']&&!/monopolyeventssendin/i.test(r.record['Booking URL'])&&link(r.record['Booking URL'],'Book autograph'))||'<span>Autograph booking not available</span>')+' '+link(r.record['Source URL'],'Source')+'</div>').join('');
             $('profile').showModal();
         }
         $('close-profile').onclick=()=>$('profile').close();
@@ -473,7 +473,7 @@ a:hover, .profile-link:hover { color:#ffe81f; text-decoration:underline; }
             };
 
             $('status').textContent =
-                'UAT 1.9.2 · RC3 test snapshot · prices and availability unconfirmed';
+                'UAT 7 · test snapshot · booking availability unconfirmed';
 
             populateCountries();
             suggestions();
